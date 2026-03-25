@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Sistema de Gestão - Motel</title>
+    
+    <link rel="stylesheet" href="gerenciadorMotel.css">
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <h1>Painel de Controle</h1>
+            <div class="header-actions">
+                <button id="botao-quartos" type="button">Gerenciar quartos</button>
+                <button id="botao-produtos" type="button">Gerenciar produtos</button>
+            </div>
+        </div>
+    </header>
+
+    <main id="grade"></main>
+
+    <div id="modalConsumo" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Consumo Quarto</h2>
+                <div class="modal-status">
+                    <p id="modal-tempo"></p>
+                    <p id="modal-tarifa"></p>
+                </div>
+            </div>
+
+            <div class="item-row">
+                <label for="produto-busca">Buscar:</label>
+                <input id="produto-busca" type="search" placeholder="Digite para filtrar o produto">
+            </div>
+
+            <div class="item-row">
+                <label for="produto">Produto:</label>
+                <select id="produto"></select>
+            </div>
+
+            <div id="produto-outro-campos" class="hidden">
+                <div class="item-row">
+                    <label for="produto-outro-descricao">Descrição:</label>
+                    <input id="produto-outro-descricao" type="text" placeholder="Descreva o item lançado manualmente">
+                </div>
+
+                <div class="item-row">
+                    <label for="produto-outro-valor">Valor:</label>
+                    <input id="produto-outro-valor" type="number" min="0" step="0.01" placeholder="0.00">
+                </div>
+            </div>
+
+            <div class="item-row">
+                <label for="quantidade">Quantidade:</label>
+                <input id="quantidade" type="number" min="1" value="1">
+            </div>
+
+            <button id="botao-adicionar">Adicionar ao consumo</button>
+
+            <h3>Consumo</h3>
+            <ul id="lista-consumo"></ul>
+
+            <div class="totais">
+                <p>Total consumo: R$ <span id="total-consumo">0.00</span></p>
+                <p>Total quarto: R$ <span id="total-quarto">0.00</span></p>
+                <p class="total-geral-linha">Total geral: R$ <span id="total-geral">0.00</span></p>
+            </div>
+
+            <div class="botoes-modal">
+                <button id="botao-checkout">Finalizar check-out</button>
+                <button id="botao-fechar">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalProdutos" class="modal hidden">
+        <div class="modal-content modal-produtos">
+            <div class="modal-header">
+                <h2>Produtos</h2>
+                <div class="modal-status">
+                    <p>Cadastre novos itens ou altere nome e preço dos produtos existentes.</p>
+                </div>
+            </div>
+
+            <form id="form-produto" class="form-produto">
+                <input id="produto-id" type="hidden">
+
+                <div class="item-row">
+                    <label for="produto-categoria">Categoria:</label>
+                    <select id="produto-categoria"></select>
+                </div>
+
+                <div class="item-row">
+                    <label for="produto-nome">Nome:</label>
+                    <input id="produto-nome" type="text" placeholder="Ex.: Água sem gás">
+                </div>
+
+                <div class="item-row">
+                    <label for="produto-preco">Preço:</label>
+                    <input id="produto-preco" type="number" min="0" step="0.01" placeholder="0.00">
+                </div>
+
+                <div class="botoes-modal botoes-form-produto">
+                    <button id="botao-salvar-produto" type="submit">Salvar produto</button>
+                    <button id="botao-limpar-produto" type="button">Novo cadastro</button>
+                </div>
+            </form>
+
+            <h3>Catálogo atual</h3>
+            <ul id="lista-produtos" class="lista-produtos"></ul>
+
+            <div class="botoes-modal">
+                <button id="botao-fechar-produtos" type="button">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalQuartos" class="modal hidden">
+        <div class="modal-content modal-quartos">
+            <div class="modal-header">
+                <h2>Quartos e tarifas</h2>
+                <div class="modal-status">
+                    <p>Atualize o nome exibido de cada quarto, a categoria utilizada e os valores das tarifas.</p>
+                </div>
+            </div>
+
+            <h3>Quartos</h3>
+            <ul id="lista-quartos-config" class="lista-config"></ul>
+
+            <h3>Tarifas por categoria</h3>
+            <form id="form-tarifas" class="form-produto form-tarifas">
+                <div id="lista-tarifas" class="lista-tarifas"></div>
+
+                <div class="botoes-modal">
+                    <button id="botao-salvar-tarifas" type="submit">Salvar tarifas</button>
+                    <button id="botao-fechar-quartos" type="button">Fechar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalCheckout" class="modal hidden">
+        <div class="modal-content modal-checkout">
+            <div class="modal-header">
+                <h2>Finalizar check-out</h2>
+                <div class="modal-status">
+                    <p id="checkout-quarto"></p>
+                    <p id="checkout-resumo"></p>
+                </div>
+            </div>
+
+            <div class="pagamento-opcoes">
+                <label class="pagamento-opcao">
+                    <input type="radio" name="forma-pagamento" value="dinheiro">
+                    <span>Dinheiro</span>
+                    <small>5% de desconto sobre a estadia</small>
+                </label>
+
+                <label class="pagamento-opcao">
+                    <input type="radio" name="forma-pagamento" value="cartao" checked>
+                    <span>Cartão</span>
+                    <small>Sem desconto</small>
+                </label>
+
+                <label class="pagamento-opcao">
+                    <input type="radio" name="forma-pagamento" value="pix">
+                    <span>Pix</span>
+                    <small>5% de desconto sobre a estadia</small>
+                </label>
+            </div>
+
+            <div class="totais">
+                <p>Estadia: R$ <span id="checkout-estadia">0.00</span></p>
+                <p>Consumo: R$ <span id="checkout-consumo">0.00</span></p>
+                <p>Desconto: R$ <span id="checkout-desconto">0.00</span></p>
+                <p class="total-geral-linha">Total final: R$ <span id="checkout-total">0.00</span></p>
+            </div>
+
+            <div class="botoes-modal">
+                <button id="botao-confirmar-checkout" type="button">Confirmar pagamento</button>
+                <button id="botao-cancelar-checkout" type="button">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="gerenciadorMotel.js"></script>
+</body>
+</html>
